@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(Blacked_Hole)
+project(Black_Hole)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,17 +22,17 @@ find_package(raylib REQUIRED)
 # Hämta alla källkodsfiler
 file(GLOB SOURCES "src/3d/*.cpp")
 
-add_executable(Blacked_Hole ${SOURCES})
+add_executable(Black_Hole ${SOURCES})
 
 # Inkludera dina egna headers
-target_include_directories(Blacked_Hole PRIVATE include/3d)
+target_include_directories(Black_Hole PRIVATE include/3d)
 
 # Länka raylib
-target_link_libraries(Blacked_Hole raylib)
+target_link_libraries(Black_Hole raylib)
 
 # Optimeringsflaggor för Release-läge
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    target_compile_options(Blacked_Hole PRIVATE -O3)
+    target_compile_options(Black_Hole PRIVATE -O3)
 else()
-    target_compile_options(Blacked_Hole PRIVATE -g) # Debug-info
+    target_compile_options(Black_Hole PRIVATE -g) # Debug-info
 endif()
