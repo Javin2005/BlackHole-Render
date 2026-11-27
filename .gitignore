@@ -1,9 +1,12 @@
-# --- Project Specific ---
-build/              # Allt som skapas när du kör 'cmake' och 'make'
-bin/                # Färdiga körbara filer
-lib/                # Om ni lägger externa bibliotek här manuellt
+# Note: git does not allow comments on the same line as a pattern,
+# so every comment here is on its own line.
 
-# --- Compilation and Objects ---
+# --- Build output ---
+build/
+bin/
+lib/
+
+# --- Compiled objects ---
 *.o
 *.obj
 *.d
@@ -11,7 +14,7 @@ lib/                # Om ni lägger externa bibliotek här manuellt
 *.gch
 *.pch
 
-# --- Executables and Libraries ---
+# --- Executables and libraries ---
 *.exe
 *.out
 *.app
@@ -24,7 +27,7 @@ lib/                # Om ni lägger externa bibliotek här manuellt
 *.la
 *.lo
 
-# --- CMake (Viktigt!) ---
+# --- CMake ---
 CMakeCache.txt
 CMakeFiles/
 CMakeScripts/
@@ -35,22 +38,25 @@ _CPack_Packages/
 CPackConfig.cmake
 CPackSourceConfig.cmake
 
-# --- IDEs (VS Code & Visual Studio) ---
-.vscode/            # Inställningar för editorn (ofta unika per dator)
-.vs/                # Visual Studio (Windows-vännens skräpfil)
+# --- Editors ---
+# Keep the shared VS Code build task and IntelliSense config, ignore the rest
+.vscode/*
+!.vscode/tasks.json
+!.vscode/c_cpp_properties.json
+.vs/
 *.user
 *.suo
 *.sln
 *.vcxproj
 *.filters
 
-# --- OS Junk (Mac & Windows) ---
-.DS_Store           # Mac-specifik fil som skapas i varje mapp
-Desktop.ini         # Windows-motsvarighet
-Thumbs.db           # Windows miniatyrbilder
+# --- OS files ---
+.DS_Store
+Desktop.ini
+Thumbs.db
 
-# --- Debug & Logs ---
+# --- Debug and logs ---
 *.log
-*.dSYM/             # Mac debug-symboler
+*.dSYM/
 *.pdb
 *.idb
