@@ -4,9 +4,9 @@
         {
             "label": "Build and Run",
             "type": "shell",
-            "command": "make && ./Blacked_Hole",
+            "command": "cmake -S . -B build && cmake --build build && ./build/blackhole3d",
             "options": {
-                "cwd": "${workspaceFolder}/build"
+                "cwd": "${workspaceFolder}"
             },
             "group": {
                 "kind": "build",

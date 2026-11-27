@@ -1,38 +1,41 @@
 cmake_minimum_required(VERSION 3.10)
-project(Black_Hole)
+project(BlackHoleRender CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Skapa compile_commands.json (bra för autocomplete i t.ex. VS Code)
+# Default to an optimized build when no build type is given
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# Generate compile_commands.json (used for autocomplete in editors like VS Code)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Tipsa CMake om var Raylib kan finnas på olika system
+# Tell CMake where raylib may be installed on different systems
 if(APPLE)
-    # För Mac (Homebrew)
+    # macOS (Homebrew)
     list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew")
 else()
-    # För Linux (Linuxbrew eller system-install)
+    # Linux (Linuxbrew or a system install)
     list(APPEND CMAKE_PREFIX_PATH "/home/linuxbrew/.linuxbrew")
 endif()
 
-# Nu hittar find_package oftast rätt automatiskt
 find_package(raylib REQUIRED)
 
-# Hämta alla källkodsfiler
+# Collect all source files of the 3D version
 file(GLOB SOURCES "src/3d/*.cpp")
 
-add_executable(Black_Hole ${SOURCES})
+add_executable(blackhole3d ${SOURCES})
 
-# Inkludera dina egna headers
-target_include_directories(Black_Hole PRIVATE include/3d)
+# Our own headers
+target_include_directories(blackhole3d PRIVATE include/3d)
 
-# Länka raylib
-target_link_libraries(Black_Hole raylib)
+target_link_libraries(blackhole3d raylib)
 
-# Optimeringsflaggor för Release-läge
+# Optimization flags for Release, debug info otherwise
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    target_compile_options(Black_Hole PRIVATE -O3)
+    target_compile_options(blackhole3d PRIVATE -O3)
 else()
-    target_compile_options(Black_Hole PRIVATE -g) # Debug-info
+    target_compile_options(blackhole3d PRIVATE -g)
 endif()
