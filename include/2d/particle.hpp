@@ -2,7 +2,7 @@
 #define PARTICLE_HPP
 
 #include "raylib.h"
-//märkte det var lite crazy att börja med particlar redan men sen kanske
+// Placeholder for massive particles (not used yet)
 struct Particle {
     Vector2 position;
     Vector2 velocity;

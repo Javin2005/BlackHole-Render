@@ -50,7 +50,7 @@ void InputHandler::handleInput(Simulation& sim, Camera3D& camera) {
 
     
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        Ray ray = GetMouseRay(GetMousePosition(), camera);
+        Ray ray = GetScreenToWorldRay(GetMousePosition(), camera);
         Vector3 vel = Vector3Scale(ray.direction, Physics::PHOTON_SPEED);
         sim.spawnPhoton(ray.position, vel, WHITE, true);
     }

@@ -25,7 +25,7 @@ void Renderer::initStars() {
 void Renderer::drawStars(const Camera3D& camera) {
     
     Vector3 toBH = Vector3Normalize(Vector3Subtract({0,0,0}, camera.position));
-    float   bhScreenRadius = 40.0f; // 
+    float   bhScreenRadius = 40.0f;
 
     int w = GetScreenWidth();
     int h = GetScreenHeight();
@@ -86,7 +86,9 @@ Color Renderer::computeColor(const Photon& p, Vector3 cameraPos, float rs) {
 }
 
 
-//openGL kod genererad av claude orkade inte sätta mig in i vertex lära. huvudsakligen störtsta optimeringeng för tids komplexitet. sätt in dig i de! senare Javin. enlight youtube super coolt går från 9000000 beräkningar till 1
+// Draws every trail in one batched draw call using rlgl (raylib's low-level OpenGL layer).
+// Sending all line segments in a single batch instead of one draw call per segment
+// is the main performance win here. TODO: study how vertex batching works.
 void Renderer::drawAllTrails(const std::vector<Photon>& photons,
     const BlackHole& bh,
     Vector3 cameraPos) {
@@ -103,7 +105,7 @@ void Renderer::drawAllTrails(const std::vector<Photon>& photons,
             int ci = (p.historyIndex - p.historyCount + i     + MAX_HISTORY) % MAX_HISTORY;
             int ni = (p.historyIndex - p.historyCount + i + 1 + MAX_HISTORY) % MAX_HISTORY;
 
-            // Kvadratisk fade: bakre del transparent, framre del solid
+            // Quadratic fade: the tail is transparent, the head is solid
             float t     = (float)i / (float)(p.historyCount - 1);
             float alpha = t * t;
             unsigned char a = (unsigned char)(alpha * 220.0f);
@@ -111,11 +113,11 @@ void Renderer::drawAllTrails(const std::vector<Photon>& photons,
             Vector3 c = p.history[ci];
             Vector3 n = p.history[ni];
 
-            // Start-vertex av segmentet
+            // Start vertex of the segment
             rlColor4ub(col.r, col.g, col.b, a);
             rlVertex3f(c.x, c.y, c.z);
 
-            // Slut-vertex — lite ljusare (t+1)
+            // End vertex, slightly brighter (t+1)
             float t2 = (float)(i+1) / (float)(p.historyCount - 1);
             float a2 = (unsigned char)(t2 * t2 * 220.0f);
             rlColor4ub(col.r, col.g, col.b, (unsigned char)a2);
@@ -123,7 +125,7 @@ void Renderer::drawAllTrails(const std::vector<Photon>& photons,
         }
     }
 
-    rlEnd();  // ← ETT draw call för alla trails
+    rlEnd();  // One draw call for all trails
 }
 
 void Renderer::drawFrame(const std::vector<Photon>& photons,
@@ -177,15 +179,15 @@ void Renderer::drawHUD(const std::vector<Photon>& photons,
     const BlackHole& bh,
     const Camera3D& camera) {
     float rs = bh.getRadius();
-    DrawText(TextFormat("Massa: %.0f  Rs: %.1f  Fotonsfar: %.1f  ISCO: %.1f",
+    DrawText(TextFormat("Mass: %.0f  Rs: %.1f  Photon sphere: %.1f  ISCO: %.1f",
     (float)bh.getMass(), rs, bh.getPhotonSphere(), bh.getISCO()),
     10, 10, 16, GREEN);
-    DrawText(TextFormat("Fotoner: %i / %i  FPS: %i",
+    DrawText(TextFormat("Photons: %i / %i  FPS: %i",
     (int)photons.size(), Physics::MAX_PHOTONS, GetFPS()),
     10, 34, 15, SKYBLUE);
-    DrawText(TextFormat("Kamera: (%.0f %.0f %.0f)",
+    DrawText(TextFormat("Camera: (%.0f %.0f %.0f)",
     camera.position.x, camera.position.y, camera.position.z),
     10, 56, 14, GRAY);
-    DrawText("T: ray trace  WASD+QE: flyg  D: disk  Space: rensa  Pil: massa  R: reset",
+    DrawText("T: ray trace  WASD+QE: fly  L+mouse: look  G: disk  Space: clear  Up/Down: mass  R: reset",
         10, GetScreenHeight()-26, 13, DARKGRAY);
 }

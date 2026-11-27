@@ -82,10 +82,10 @@ Color RayTracer::diskColor(Vector3 pos, const BlackHole& bh) const {
     float rs = bh.getRadius();
     float dist = sqrtf(pos.x*pos.x + pos.z*pos.z);
 
-    //temp vitt blåaktigt nära 
+    // Hot and blue-white near the inner edge...
     float t = (dist - bh.getISCO()) / (rs*9.0f);
     t = fmaxf(0.0f, fminf(1.0f, t));
-    //gul längre borr
+    // ...cooling to yellow, orange and red further out
     unsigned char r, g, b;
     if (t < 0.3f) {
         float f = t / 0.3f;
@@ -164,7 +164,9 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
         Vector3 pos4 = Vector3Add(pos, Vector3Scale(k3p, dt));
         Vector3 vel4 = Vector3Add(vel, Vector3Scale(k3v, dt * 0.5f));
         Vector3 k4v = computeAcceleration(pos4, bh);
-        Vector3 k4p = vel3; // kanske ska ändra till vel3 för mer konsistant
+        // NOTE: RK4 expects k4p = vel4 here, and vel4 should use dt instead of dt * 0.5f.
+    // Left as-is for now; fixed in the bug-fix phase.
+    Vector3 k4p = vel3;
 
         prevY = pos.y;
         pos = Vector3Add(pos, Vector3Scale(

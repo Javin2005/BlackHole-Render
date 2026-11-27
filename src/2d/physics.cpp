@@ -5,7 +5,7 @@
 
 /** 
  * Updates the physics for a photon
- * @param photons - a mutable vector of the active and unactive photons
+ * @param photons - the active and inactive photons
  * @param blackHole - a blackHole object
  * 
  * */ 
@@ -48,12 +48,13 @@ void UpdatePhysics(std::vector<Photon>& photons, const blackHole& bh, float dt, 
 }
 
 /**
- * FUCKKKK gör kommentaren sen har inte riktigt fått det att funka 
+ * Spawns `count` particles in roughly circular orbits around the black hole
+ * (an accretion disk). Not fully stable yet.
  */
 
  void SpawnDisk(std::vector<Photon>& photons, const blackHole& bh, int count) {
     for (int i = 0; i < count; i++) {
-        //något om att man måste vara 3x gånger från radianen för stabil
+        // Stable circular orbits only exist outside ~3 rs (the ISCO), so spawn between 4 and 7 rs
         float dist = (float)GetRandomValue(bh.eventHorizonRadius * 4.0f, bh.eventHorizonRadius * 7.0f);
         
         float angle = (float)GetRandomValue(0, 360) * DEG2RAD;
@@ -62,7 +63,7 @@ void UpdatePhysics(std::vector<Photon>& photons, const blackHole& bh, float dt, 
             bh.position.y + sinf(angle) * dist
         };
 
-        //ensiten termen gör att du måste gå snabbt nära(ska ändras sen när vi gör riktig matte)
+        // The correction term makes particles orbit faster close in (placeholder until we use real GR math)
         float newtonianSpeed = sqrt((G * bh.mass) / dist);
         
         float relativisticCorrection = 1.0f + (bh.eventHorizonRadius / dist); 

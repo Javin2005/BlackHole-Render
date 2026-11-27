@@ -7,7 +7,7 @@
 
 /** 
  * Draws a Scene(frame) of the space we see
- * @param photolns - a mutable vector of the active and unactive photons
+ * @param photons - the active and inactive photons
  * @param blackHole - a blackHole object
  * 
  * */ 
@@ -62,11 +62,13 @@ void DrawScene(const std::vector<Photon>& photons, const blackHole& bh){
 
 
 /**
- * Hjälp funktion som kommer att räkna ut doppler effekten. och gravitations effekten vi antar att användaren
- * tittar på svarta hålet från sidan då räknar vi ut om ljuset är på väg mot eller
- * ifrån användaren blir lite kostigt just nu i 2 d
- * @param baseColor - vilken färg den har i början
- * @param velocity hur snabbt den rör sig
+ * Helper that approximates the Doppler shift and gravitational redshift.
+ * We assume the viewer looks at the black hole from the side, so we check whether
+ * the light is moving toward or away from the viewer (a rough approximation in 2D).
+ * @param baseColor - the starting color
+ * @param velocity - the photon velocity
+ * @param distance - distance from the black hole
+ * @param rs - Schwarzschild radius
  */
 Color GetSpaceColor(Color baseColor, Vector2 velocity, float distance, float rs) {
 
@@ -74,11 +76,11 @@ Color GetSpaceColor(Color baseColor, Vector2 velocity, float distance, float rs)
     float brightness = -speedRatio * 0.8f;
     Color shiftedColor = baseColor;
 
-    if (speedRatio < 0) { //<- mot oss blir blåare
+    if (speedRatio < 0) { // moving toward us: bluer
         shiftedColor.r = (unsigned char)fmin(255, shiftedColor.r + 100 * fabs(speedRatio));
         shiftedColor.g = (unsigned char)fmin(255, shiftedColor.g + 100 * fabs(speedRatio));
         shiftedColor.b = 255; 
-    } else {//<- ifrån oss blir rödare 
+    } else {// moving away from us: redder
         
         shiftedColor.r = 200; 
         shiftedColor.g = (unsigned char)(shiftedColor.g * (1.0f - speedRatio));

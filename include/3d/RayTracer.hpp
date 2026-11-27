@@ -34,7 +34,8 @@ private:
     Vector3 computeRayDir(int px, int py, const Camera3D& camera) const;
 
 
-    // Denna är fan samma som den i simulation vill helst att det ska gå att stänga av raytracer så måste ha den här. Extrahera senare
+    // Duplicate of Simulation::computeAcceleration so the ray tracer can run on its own.
+    // TODO: extract into a shared physics module.
     Vector3 computeAcceleration(Vector3 pos, const BlackHole& bh) const;
 
     Color skyColor(Vector3 direction) const;

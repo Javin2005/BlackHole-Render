@@ -12,7 +12,8 @@ public:
 
 private:
     void updateCamera(Camera3D& camera);
-    float yaw_   = -2.35f;   //<-- gissingar på rotation not to self testa tills det fungerar
+    // Initial camera angles in radians, tuned by hand so the camera looks at the origin
+    float yaw_   = -2.35f;
     float pitch_ = -0.3f;
 
 };

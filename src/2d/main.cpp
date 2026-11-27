@@ -16,7 +16,7 @@ int main() {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
 
 
-    InitWindow(800, 800, "Blacked hole 3");
+    InitWindow(800, 800, "Black Hole 2D");
 
     SetTargetFPS(60);
 
