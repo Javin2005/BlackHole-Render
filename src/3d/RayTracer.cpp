@@ -162,11 +162,10 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
         Vector3 k3p = vel3;
 
         Vector3 pos4 = Vector3Add(pos, Vector3Scale(k3p, dt));
-        Vector3 vel4 = Vector3Add(vel, Vector3Scale(k3v, dt * 0.5f));
+        Vector3 vel4 = Vector3Add(vel, Vector3Scale(k3v, dt));
         Vector3 k4v = computeAcceleration(pos4, bh);
-        // NOTE: RK4 expects k4p = vel4 here, and vel4 should use dt instead of dt * 0.5f.
-    // Left as-is for now; fixed in the bug-fix phase.
-    Vector3 k4p = vel3;
+        
+    Vector3 k4p = vel4;
 
         prevY = pos.y;
         pos = Vector3Add(pos, Vector3Scale(
