@@ -11,7 +11,7 @@ int main()
 
     Renderer::initStars();
 
-    Camera3D camera = {{150, 100, 150}, {0, 0, 0}, {0, 1, 0}, 45.0f, CAMERA_PERSPECTIVE};
+    {Camera3D camera = {{150, 100, 150}, {0, 0, 0}, {0, 1, 0}, 45.0f, CAMERA_PERSPECTIVE};
     Simulation sim({0, 0, 0});
     InputHandler input;
 
@@ -21,7 +21,7 @@ int main()
         sim.update(camera);
         sim.draw(camera);
     }
-
+    }
     CloseWindow();
     return 0;
 }

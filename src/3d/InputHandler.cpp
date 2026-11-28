@@ -27,7 +27,8 @@ void InputHandler::updateCamera(Camera3D& camera) {
     };
 
     
-    float speed = IsKeyDown(KEY_LEFT_SHIFT) ? 8.0f : 2.0f;
+    float speed = IsKeyDown(KEY_LEFT_SHIFT) ? 200.0f : 50.0f;
+    speed *= GetFrameTime();
 
     if (IsKeyDown(KEY_W)) camera.position = Vector3Add(camera.position, Vector3Scale(forward,  speed));
     if (IsKeyDown(KEY_S)) camera.position = Vector3Add(camera.position, Vector3Scale(forward, -speed));

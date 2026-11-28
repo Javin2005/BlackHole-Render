@@ -121,6 +121,7 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
     float diskMax = rs * 12.0f;
 
     float prevY = pos.y;
+    Vector3 prevPos = pos;
 
     for (int step = 0; step < MAX_STEPS; step++){
         float dist = Vector3Distance(pos, bh.getPosition());
@@ -134,12 +135,12 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
 
         if (relY * prevRelY < 0.0f) {
             float t = prevRelY / (prevRelY -relY);
-            float xCross = pos.x - vel.x / Physics::PHOTON_SPEED * dt * (1.0f - t);
-            float zCross = pos.z - vel.z / Physics::PHOTON_SPEED * dt * (1.0f - t);
-            float rCross = sqrtf(xCross*xCross + zCross*zCross);
+
+            Vector3 crossPos = prevPos +(pos - prevPos)*t;
+
+            float rCross = sqrtf(crossPos.x * crossPos.x + crossPos.z * crossPos.z);
 
             if (rCross > diskMin && rCross < diskMax) {
-                Vector3 crossPos = {xCross, bh.getPosition().y, zCross};
                 return diskColor(crossPos, bh);
             }
         }

@@ -16,7 +16,7 @@ namespace Physics {
 
     constexpr double PHOTON_SPEED = (float)C;
 
-    constexpr double MAX_PHOTONS = 10000;
+    constexpr int MAX_PHOTONS = 10000;
 
     constexpr float  MAX_PHOTON_DIST = 3000.0f;
 

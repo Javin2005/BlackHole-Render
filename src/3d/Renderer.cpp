@@ -24,8 +24,7 @@ void Renderer::initStars() {
 
 void Renderer::drawStars(const Camera3D& camera) {
     
-    Vector3 toBH = Vector3Normalize(Vector3Subtract({0,0,0}, camera.position));
-    float   bhScreenRadius = 40.0f;
+    
 
     int w = GetScreenWidth();
     int h = GetScreenHeight();
@@ -34,9 +33,9 @@ void Renderer::drawStars(const Camera3D& camera) {
        
         Vector3 toStar = Vector3Normalize(Vector3Subtract(s, camera.position));
 
+        Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+        if(Vector3DotProduct(toStar, forward) < 0.0f) continue;
         
-        float dot = Vector3DotProduct(toBH, toStar);
-        if (dot > 0.998f) continue;  
 
         Vector2 screen = GetWorldToScreen(s, camera);
         if (screen.x >= 0 && screen.x < w &&
@@ -132,15 +131,18 @@ void Renderer::drawFrame(const std::vector<Photon>& photons,
                             const BlackHole& bh,
                             const Camera3D& camera,
                             const Texture2D* rtTexture) {
-    BeginDrawing();
-    ClearBackground(BLACK);
-    rlSetClipPlanes(0.1f, 6000.0f);
-    BeginMode3D(camera);
+    
     if (rtTexture) {
         Rectangle src = { 0, 0, (float)rtTexture->width, (float)rtTexture->height };
         Rectangle dst = { 0, 0, (float)GetScreenWidth(), (float)GetScreenHeight() };
         DrawTexturePro(*rtTexture, src, dst, {0,0}, 0.0f, WHITE);
     }
+    BeginDrawing();
+    drawStars(camera);
+    ClearBackground(BLACK);
+    rlSetClipPlanes(0.1f, 6000.0f);
+    BeginMode3D(camera);
+    
 
     //DrawGrid(30, 10.0f);
 
@@ -167,7 +169,6 @@ void Renderer::drawFrame(const std::vector<Photon>& photons,
     EndBlendMode();
 
     EndMode3D();
-    drawStars(camera);
     drawHUD(photons, bh, camera);
     EndDrawing();
 }
