@@ -26,6 +26,17 @@ Vector3 Simulation::computeAcceleration(Vector3 pos) const {
     return Vector3Scale(diff, (float)(fGR /dist));
 }
 
+Vector3 Simulation::computeLightAcceleration(Vector3 pos, double h2) const {
+    Vector3 diff = Vector3Subtract(blackHole_.getPosition(), pos);
+    double dist = sqrt((double)diff.x * diff.x + (double)diff.y * diff.y + (double)diff.z * diff.z);
+    if (dist < 0.001) return {0, 0, 0};
+
+    double r5 = dist * dist * dist * dist * dist;
+    double k = 1.5 * (double)blackHole_.getRadius() * h2 / r5;
+
+    return Vector3Scale(diff, (float)k);
+}
+
 struct State {Vector3 pos,vel; };
 
 template<typename AccelFn>
@@ -61,11 +72,22 @@ void Simulation::updatePhoton(Photon& p, float dt) const {
     p.savePosition();
  
     State s = { p.position, p.velocity };
+
+    if (p.light) {
+        Vector3 rel = Vector3Subtract(p.position, blackHole_.getPosition());
+        Vector3 hVec = Vector3CrossProduct(rel, p.velocity);
+        double h2 = (double)Vector3DotProduct(hVec, hVec);
+
+        State next = rk4Step(s, [this, h2](Vector3 pos){ return computeLightAcceleration(pos, h2); }, dt);
+        p.position = next.pos;
+        p.velocity = Vector3Scale(Vector3Normalize(next.vel), (float)Physics::PHOTON_SPEED);
+        return;
+    }
+
     State next = rk4Step(s, [this](Vector3 pos){ return computeAcceleration(pos); }, dt);
- 
     p.position = next.pos;
     p.velocity = next.vel;
- 
+
     float speed = Vector3Length(p.velocity);
     if (speed > Physics::PHOTON_SPEED)
         p.velocity = Vector3Scale(p.velocity, Physics::PHOTON_SPEED / speed);
@@ -133,7 +155,7 @@ void Simulation::spawnDisk(int count) {
         Vector3 vel = { -sinf(angle)*vGR, 0.0f, cosf(angle)*vGR };
  
         Photon p;
-        p.reset(pos, vel, diskColors[GetRandomValue(0,4)], false);
+        p.reset(pos, vel, diskColors[GetRandomValue(0,4)], false, false);
         photons_.push_back(p);
     }
 }

@@ -14,6 +14,7 @@ struct Photon {
     int historyCount = 0;
     bool active = false;
     bool body = false;
+    bool light = true;
     Color baseColor = WHITE;
 
 
@@ -24,12 +25,13 @@ struct Photon {
         if ( historyCount < MAX_HISTORY) historyCount++;
     };
 
-    void reset( Vector3 pos, Vector3 vel, Color color, bool isBody) {
+    void reset( Vector3 pos, Vector3 vel, Color color, bool isBody, bool isLight = true) {
 
         position     = pos;
         velocity     = vel;
         baseColor    = color;
         body         = isBody;
+        light        = isLight;
         active       = true;
         historyIndex = 0;
         historyCount = 0;

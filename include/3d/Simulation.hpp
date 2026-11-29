@@ -40,4 +40,5 @@ private:
     void updatePhoton(Photon& p, float dt) const;
     void removeDeadPhotons();
     Vector3 computeAcceleration(Vector3 pos) const;
+    Vector3 computeLightAcceleration(Vector3 pos, double h2) const;
 };

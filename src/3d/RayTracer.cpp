@@ -59,17 +59,15 @@ Vector3 RayTracer::computeRayDir(int px, int py, const Camera3D& camera) const {
 }
 
 
-Vector3 RayTracer:: computeAcceleration(Vector3 pos, const BlackHole& bh) const {
+Vector3 RayTracer::computeAcceleration(Vector3 pos, const BlackHole& bh, double h2) const {
     Vector3 diff = Vector3Subtract(bh.getPosition(), pos);
-    float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-    float dist = sqrtf(distSq);
-    if (dist < 0.001f) return {0.0f,0.0f,0.0f};
+    double dist = sqrt((double)diff.x * diff.x + (double)diff.y * diff.y + (double)diff.z * diff.z);
+    if (dist < 0.001) return {0.0f, 0.0f, 0.0f};
 
-    float rs = bh.getRadius();
-    double fN = Physics::G*bh.getMass() / (double)distSq;
-    double fGR = fN * (1.0 + 1.5*(double)rs/(double)dist);
+    double r5 = dist * dist * dist * dist * dist;
+    double k = 1.5 * (double)bh.getRadius() * h2 / r5;
 
-    return Vector3Scale(diff, (float)(fGR/dist));
+    return Vector3Scale(diff, (float)k);
 }
 
 Color RayTracer::skyColor(Vector3 dir) const {
@@ -163,22 +161,26 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
             return skyColor(Vector3Normalize(vel));
         }
 
-        Vector3 k1v = computeAcceleration(pos, bh);
+        Vector3 rel = Vector3Subtract(pos, bh.getPosition());
+        Vector3 hVec = Vector3CrossProduct(rel, vel);
+        double h2 = (double)Vector3DotProduct(hVec, hVec);
+
+        Vector3 k1v = computeAcceleration(pos, bh, h2);
         Vector3 k1p = vel;
 
         Vector3 pos2 = Vector3Add(pos, Vector3Scale(k1p, dt * 0.5f));
         Vector3 vel2 = Vector3Add(vel, Vector3Scale(k1v, dt * 0.5f));
-        Vector3 k2v = computeAcceleration(pos2, bh);
+        Vector3 k2v = computeAcceleration(pos2, bh, h2);
         Vector3 k2p = vel2;
 
         Vector3 pos3 = Vector3Add(pos, Vector3Scale(k2p, dt * 0.5f));
         Vector3 vel3 = Vector3Add(vel, Vector3Scale(k2v, dt * 0.5f));
-        Vector3 k3v = computeAcceleration(pos3, bh);
+        Vector3 k3v = computeAcceleration(pos3, bh, h2);
         Vector3 k3p = vel3;
 
         Vector3 pos4 = Vector3Add(pos, Vector3Scale(k3p, dt));
         Vector3 vel4 = Vector3Add(vel, Vector3Scale(k3v, dt));
-        Vector3 k4v = computeAcceleration(pos4, bh);
+        Vector3 k4v = computeAcceleration(pos4, bh, h2);
         
     Vector3 k4p = vel4;
 
@@ -192,10 +194,7 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
                         Vector3Add(Vector3Scale(k3v, 2), k4v)), dt/6.0f));
 
         
-        float speed = Vector3Length(vel);
-        if(speed > Physics::PHOTON_SPEED * 1.01f){
-            vel = Vector3Scale(vel, Physics::PHOTON_SPEED / speed);
-        }
+        vel = Vector3Scale(Vector3Normalize(vel), (float)Physics::PHOTON_SPEED);
 
     }
     return {2, 3, 8, 255};

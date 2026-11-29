@@ -38,7 +38,7 @@ private:
 
     // Duplicate of Simulation::computeAcceleration so the ray tracer can run on its own.
     // TODO: extract into a shared physics module.
-    Vector3 computeAcceleration(Vector3 pos, const BlackHole& bh) const;
+    Vector3 computeAcceleration(Vector3 pos, const BlackHole& bh, double h2) const;
 
     Color skyColor(Vector3 direction) const;
 
