@@ -81,8 +81,8 @@ void Simulation::update(Camera3D& camera) {
     }
  
     
-    static int frameCounter = 0;
-    if (++frameCounter % 10 == 0)
+    
+    if (++frameCounter_ % 10 == 0)
         removeDeadPhotons();
 }
 

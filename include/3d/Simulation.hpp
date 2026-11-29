@@ -35,7 +35,8 @@ private:
 
    
     mutable int renderFrameSkip_ = 0;
-
+    mutable int frameCounter_ = 0;
+    
     void updatePhoton(Photon& p, float dt) const;
     void removeDeadPhotons();
     Vector3 computeAcceleration(Vector3 pos) const;
