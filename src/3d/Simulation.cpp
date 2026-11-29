@@ -1,6 +1,7 @@
 #include "Simulation.hpp"
 #include "raymath.h"
-#include <cmath>
+#include "Renderer.hpp"
+
 
 
 
@@ -139,7 +140,7 @@ void Simulation::spawnDisk(int count) {
  
 void Simulation::clearPhotons() { photons_.clear(); }
 
-#include "Renderer.hpp"
+
 
 void Simulation::draw(const Camera3D& camera) const {
     if (rayTracingEnabled_) {
