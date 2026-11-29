@@ -140,8 +140,7 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
     for (int step = 0; step < MAX_STEPS; step++){
         float dist = Vector3Distance(pos, bh.getPosition());
 
-        float stepLen = fmaxf(0.05f, STEP_SIZE * dist / rs);
-        float dt = stepLen / (float)Physics::PHOTON_SPEED;
+        float dt = fmaxf(0.05f, STEP_SIZE * sqrtf(dist / rs));
 
         if (dist < rs) return BLACK;
 
@@ -160,8 +159,7 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
             }
         }
 
-        bool movingAway = Vector3DotProduct(Vector3Subtract(pos, bh.getPosition()), vel) > 0.0f;
-        if (dist > 4000.0f || (movingAway && dist > diskMax * 2.0f)) {
+        if (dist > 4000.0f) {
             return skyColor(Vector3Normalize(vel));
         }
 
