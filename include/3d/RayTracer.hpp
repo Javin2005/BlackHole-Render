@@ -8,7 +8,6 @@
 
 class RayTracer {
 public:
-    static constexpr int RENDER_W = 320;
     static constexpr int RENDER_H = 180;
 
     static constexpr int MAX_STEPS = 500;
@@ -28,6 +27,9 @@ private:
     Image image_;
     Texture2D texture_;
     bool textureReady_ = false;
+    int renderW_ = 320;
+
+    void resizeToWindow();
 
     Color tracePixel(int px, int py, const Camera3D& camera, const BlackHole& bh) const;
 

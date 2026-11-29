@@ -11,16 +11,19 @@ int main()
 
     Renderer::initStars();
 
-    {Camera3D camera = {{150, 100, 150}, {0, 0, 0}, {0, 1, 0}, 45.0f, CAMERA_PERSPECTIVE};
-    Simulation sim({0, 0, 0});
-    InputHandler input;
-
-    while (!WindowShouldClose())
     {
-        input.handleInput(sim, camera);
-        sim.update(camera);
-        sim.draw(camera);
-    }
+        Camera3D camera = {InputHandler::START_POSITION, InputHandler::START_TARGET,
+                           {0, 1, 0}, InputHandler::START_FOVY, CAMERA_PERSPECTIVE};
+        Simulation sim({0, 0, 0});
+        InputHandler input;
+        input.syncFromCamera(camera);
+
+        while (!WindowShouldClose())
+        {
+            input.handleInput(sim, camera);
+            sim.update(camera);
+            sim.draw(camera);
+        }
     }
     CloseWindow();
     return 0;

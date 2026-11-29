@@ -6,7 +6,7 @@
 
 
 RayTracer::RayTracer() {
-    image_ = GenImageColor(RENDER_W, RENDER_H, BLACK);
+    image_ = GenImageColor(renderW_, RENDER_H, BLACK);
 
     texture_ = LoadTextureFromImage(image_);
     textureReady_ = true;
@@ -17,9 +17,23 @@ RayTracer::~RayTracer(){
     UnloadImage(image_);
 }
 
+void RayTracer::resizeToWindow() {
+    int h = GetScreenHeight();
+    if (h <= 0) return;
+    int w = (int)((float)RENDER_H * (float)GetScreenWidth() / (float)h + 0.5f);
+    if (w < 1 || w == renderW_) return;
+
+    renderW_ = w;
+    if (textureReady_) UnloadTexture(texture_);
+    UnloadImage(image_);
+    image_ = GenImageColor(renderW_, RENDER_H, BLACK);
+    texture_ = LoadTextureFromImage(image_);
+    textureReady_ = true;
+}
+
 
 Vector3 RayTracer::computeRayDir(int px, int py, const Camera3D& camera) const {
-    float nx = (2.0f * (float)px / (float)RENDER_W - 1.0f);
+    float nx = (2.0f * (float)px / (float)renderW_ - 1.0f);
     float ny = (1.0f - 2.0f * (float)py / (float)RENDER_H);
 
 
@@ -29,7 +43,7 @@ Vector3 RayTracer::computeRayDir(int px, int py, const Camera3D& camera) const {
 
 
     float tanHalfFov = tanf(camera.fovy * 0.5f*DEG2RAD);
-    float aspect = (float)RENDER_W /(float)RENDER_H;
+    float aspect = (float)renderW_ / (float)RENDER_H;
 
 
     Vector3 dir = Vector3Add(
@@ -169,6 +183,7 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
     Vector3 k4p = vel4;
 
         prevY = pos.y;
+        prevPos = pos;
         pos = Vector3Add(pos, Vector3Scale(
             Vector3Add(Vector3Add(k1p, Vector3Scale(k2p, 2)), 
                     Vector3Add(Vector3Scale(k3p, 2), k4p)), dt/6.0f));
@@ -188,11 +203,12 @@ Color RayTracer::tracePixel(int px, int py, const Camera3D& camera, const BlackH
 
 
 void RayTracer::render(const Camera3D& camera, const BlackHole& bh){
+    resizeToWindow();
     Color* pixels = (Color*)image_.data;
 
     for (int py = 0; py < RENDER_H; py++) {
-        for (int px = 0; px < RENDER_W; px++) {
-            pixels[py * RENDER_W + px] = tracePixel(px, py, camera, bh);
+        for (int px = 0; px < renderW_; px++) {
+            pixels[py * renderW_ + px] = tracePixel(px, py, camera, bh);
         }
     }
 }

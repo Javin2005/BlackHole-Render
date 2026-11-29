@@ -28,12 +28,12 @@ void Renderer::drawStars(const Camera3D& camera) {
 
     int w = GetScreenWidth();
     int h = GetScreenHeight();
+    Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
 
     for (const auto& s : starPositions) {
        
         Vector3 toStar = Vector3Normalize(Vector3Subtract(s, camera.position));
 
-        Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
         if(Vector3DotProduct(toStar, forward) < 0.0f) continue;
         
 
@@ -131,15 +131,15 @@ void Renderer::drawFrame(const std::vector<Photon>& photons,
                             const BlackHole& bh,
                             const Camera3D& camera,
                             const Texture2D* rtTexture) {
-    
+    BeginDrawing();
+    ClearBackground(BLACK);
     if (rtTexture) {
         Rectangle src = { 0, 0, (float)rtTexture->width, (float)rtTexture->height };
         Rectangle dst = { 0, 0, (float)GetScreenWidth(), (float)GetScreenHeight() };
         DrawTexturePro(*rtTexture, src, dst, {0,0}, 0.0f, WHITE);
+    } else {
+        drawStars(camera);
     }
-    BeginDrawing();
-    drawStars(camera);
-    ClearBackground(BLACK);
     rlSetClipPlanes(0.1f, 6000.0f);
     BeginMode3D(camera);
     

@@ -3,6 +3,12 @@
 #include "raymath.h"
 #include <cmath>
 
+void InputHandler::syncFromCamera(const Camera3D& camera) {
+    Vector3 d = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    pitch_ = asinf(fmaxf(-1.0f, fminf(1.0f, d.y)));
+    yaw_   = atan2f(d.x, d.z);
+}
+
 void InputHandler::updateCamera(Camera3D& camera) {
     
     if (IsKeyDown(KEY_L)) {
@@ -63,13 +69,10 @@ void InputHandler::handleInput(Simulation& sim, Camera3D& camera) {
 
     
     if (IsKeyPressed(KEY_R)) {
-        camera.position = {150.0f, 100.0f, 150.0f};
-        camera.fovy     = 45.0f;
-        yaw_   = -2.35f;
-        pitch_ = -0.3f;
-        camera.target = Vector3Add(camera.position, Vector3{
-            cosf(pitch_)*sinf(yaw_), sinf(pitch_), cosf(pitch_)*cosf(yaw_)
-        });
+        camera.position = START_POSITION;
+        camera.target   = START_TARGET;
+        camera.fovy     = START_FOVY;
+        syncFromCamera(camera);
     }
 
     if (IsKeyPressed(KEY_F)) {

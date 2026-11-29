@@ -8,12 +8,16 @@
 
 class InputHandler {
 public:
+    static constexpr Vector3 START_POSITION = {150.0f, 100.0f, 150.0f};
+    static constexpr Vector3 START_TARGET   = {0.0f, 0.0f, 0.0f};
+    static constexpr float   START_FOVY     = 45.0f;
+
     void handleInput(Simulation& sim, Camera3D& camera);
+    void syncFromCamera(const Camera3D& camera);
 
 private:
     void updateCamera(Camera3D& camera);
-    // Initial camera angles in radians, tuned by hand so the camera looks at the origin
-    float yaw_   = -2.35f;
-    float pitch_ = -0.3f;
+    float yaw_   = 0.0f;
+    float pitch_ = 0.0f;
 
 };
