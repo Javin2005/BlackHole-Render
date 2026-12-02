@@ -1,5 +1,7 @@
 # BlackHole-Render
 
+![Demo](demo.gif)
+
 A real-time black hole simulation written in C++17 with [raylib](https://www.raylib.com/).
 Light rays bend around a Schwarzschild black hole, an accretion disk orbits it, and an
 optional CPU ray tracer renders gravitational lensing.
